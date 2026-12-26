@@ -2,6 +2,28 @@
 
 Predict a posted dollar rate for each of 12,000 future loads and price a fixed Lexington-to-Fort Wayne shipment on each day of December 2025. The benchmark compares Ridge regression, histogram gradient boosting, CatBoost and the direct distance-times-quote estimate.
 
+## Architecture
+
+```mermaid
+flowchart TD
+    A["48,000 labeled loads · January–October"] --> B["Compare candidates on May–June and July–August folds"]
+    B --> C["Select one model per task by pooled dollar MAE"]
+    C --> D["Evaluate frozen choices on September–October"]
+    C --> E["Refit selected models on all labeled loads"]
+    E --> F["Ridge · full shipment features"]
+    E --> G["Histogram gradient boosting · six scenario inputs"]
+    V["12,000 November–December loads"] --> F
+    T["Prediction template"] --> J["Join rates by load ID"]
+    F --> J
+    X["31 dates · fixed Lexington to Fort Wayne load"] --> G
+    J --> P["validation_predictions.csv"]
+    G --> Q["Completed december_chart_inputs.csv"]
+    P --> S["score.py validates both files and draws the December chart"]
+    Q --> S
+    D --> R["PDF report"]
+    S --> R
+```
+
 ## Reproduce
 
 Use Python 3.13 in a fresh virtual environment. Place the supplied `score.py` beside `run.py`. Put Spotter's four original CSV attachments in a separate input directory. The runner accepts the hyphenated attachment names and their underscore equivalents.
