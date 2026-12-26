@@ -1,0 +1,7 @@
+data/
+results/
+scorer_results/
+validation_predictions.csv
+freight_report.pdf
+__pycache__/
+.venv/
