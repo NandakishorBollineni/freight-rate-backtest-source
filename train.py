@@ -14,6 +14,7 @@ from threadpoolctl import threadpool_limits
 
 DATA = Path("data")
 OUT = Path("results")
+DECEMBER_OUT = Path("december-chart-inputs.csv")
 CATEGORIES = ["pickup", "delivery", "equipment", "lane", "weekday"]
 FAMILIES = ["Ridge", "HistGradientBoosting", "CatBoost"]
 VIEWS = ["full", "no_quote", "chart"]
@@ -141,7 +142,7 @@ def main():
     template["predicted_rate"] = template.load_id.map(mapping).round(2)
     template.to_csv("validation_predictions.csv", index=False)
     fixed["predicted_rate"] = predict(a, fixed, chart.family, "chart").round(2)
-    fixed.to_csv(DATA / "december_chart_inputs.csv", index=False)
+    fixed.to_csv(DECEMBER_OUT, index=False)
 
 
 if __name__ == "__main__":

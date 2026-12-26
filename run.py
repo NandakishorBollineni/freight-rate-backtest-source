@@ -27,7 +27,7 @@ def main():
     if not scorer.is_file():
         parser.error("Place the supplied score.py next to run.py")
     commands = [["train.py"], ["score.py", "--predictions", "validation_predictions.csv",
-                               "--december-predictions", "data/december_chart_inputs.csv"],
+                               "--december-predictions", "december-chart-inputs.csv"],
                 ["report.py"]]
     for command in commands:
         subprocess.run([sys.executable, *command], cwd=root, check=True)

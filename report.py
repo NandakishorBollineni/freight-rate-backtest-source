@@ -54,10 +54,24 @@ def money(x):
     return f"${x:,.2f}"
 
 
+def plural(count, noun, plural_noun=None):
+    """Count with a noun that agrees with it: 0 loads, 1 load, 12 loads."""
+    return f"{count:,} {noun if count == 1 else (plural_noun or noun + 's')}"
+
+
+def month_correlation(frame, month):
+    """Pearson correlation of quote signal against actual dollars per mile, for one month."""
+    subset = frame[frame.date.str[:7] == month]
+    if len(subset) < 3:
+        return None
+    value = subset.quote_signal.corr(subset.posted_rate / subset.distance)
+    return float(value) if pd.notna(value) else None
+
+
 def main():
     train = pd.read_csv("data/train_test.csv")
     test = pd.read_csv("data/validation.csv")
-    dec = pd.read_csv("data/december_chart_inputs.csv")
+    dec = pd.read_csv("december-chart-inputs.csv")
     scores = pd.read_csv("results/metrics.csv")
     choice = pd.read_csv("results/selection.csv", index_col="task")
     held = pd.read_csv("results/holdout.csv")
@@ -110,9 +124,18 @@ def main():
     pages.append(PageBreak())
     p("VALIDATION   /   DIAGNOSTICS", "tag")
     p("Where the quote breaks", "title")
-    p("In March, quote signal and actual dollars per mile had a Pearson correlation of +0.49. "
-      "In April the correlation reversed to -0.47. These months fell inside the initial training "
-      "window. That reversal motivated testing the same model with the signal removed.")
+    march = month_correlation(train, "2025-03")
+    april = month_correlation(train, "2025-04")
+    if march is None or april is None:
+        p("Quote signal and actual dollars per mile were compared month by month on the training "
+          "data. The relationship was not stable across the initial training window, which "
+          "motivated testing the same model with the signal removed.")
+    else:
+        reversal = "The sign reversed between the two months. " if march * april < 0 else ""
+        p(f"In March, quote signal and actual dollars per mile had a Pearson correlation of "
+          f"{march:+.2f}. In April the correlation was {april:+.2f}. {reversal}These months fell "
+          "inside the initial training window, so the relationship is not stable enough to rely "
+          "on across time. That instability motivated testing the same model with the signal removed.")
     pages.append(table([["Sep-Oct model", "Inputs", "MAE", "RMSE", "Bias*"]] +
                        [[r.family, r["view"], money(r.mae), money(r.rmse), money(r.bias)]
                         for _, r in m.iterrows()], [151, 82, 86, 93, 93]))
@@ -154,8 +177,9 @@ def main():
     width, height = ImageReader(str(path)).getSize()
     pages.append(Image(str(path), width=7*inch, height=7*inch*height/width))
     p("How much history supports this lane?", "h")
-    p(f"The labeled data contains {len(lane)} loads on this directed lane, including {len(vans)} "
-      f"Dry Van loads. Only {len(near)} Dry Van load falls within 10% of both 360 miles and "
+    p(f"The labeled data contains {plural(len(lane), 'load')} on this directed lane, including "
+      f"{plural(len(vans), 'Dry Van load')}. Only {plural(len(near), 'Dry Van load')} "
+      f"{'falls' if len(near) == 1 else 'fall'} within 10% of both 360 miles and "
       "32,000 lb. Most of the evidence for calendar effects therefore comes from other loads. "
       "The data ends in October and supplies no previous December holiday observations.")
     chart_score = m[(m.family == chartfam) & (m["view"] == "chart")].iloc[0]

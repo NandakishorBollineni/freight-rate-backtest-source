@@ -1,7 +1,6 @@
+# Spotter's original assessment CSVs are not redistributed with the code.
 data/
 results/
 scorer_results/
-validation_predictions.csv
-freight_report.pdf
 __pycache__/
 .venv/
