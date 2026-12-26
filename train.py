@@ -118,7 +118,7 @@ def main():
                     label, candidates, records)
     dev = pd.DataFrame(records)
     dev["absolute_error_sum"] = dev.mae * dev.n
-    ranks = dev.groupby(["family", "view"]).sum(numeric_only=True)
+    ranks = dev.groupby(["family", "view"])[["absolute_error_sum", "n"]].sum()
     ranks["mae"] = ranks.absolute_error_sum / ranks.n
     ranks = ranks.reset_index().sort_values("mae")
     winner = ranks.iloc[0]

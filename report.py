@@ -100,6 +100,13 @@ def main():
     p("Full uses shipment fields, coordinates, market index and quote signal. No_quote removes "
       "only the quote. Chart uses the six available scenario fields. IDs never enter the models. "
       "All three views include weekday and week of month.", "note")
+    chart_mae = m.loc[(m.family == chartfam) & (m["view"] == "chart"), "mae"].iloc[0]
+    p("Reading the model ranking", "h")
+    p(f"The six-input model reached {money(chart_mae)} MAE on the final backtest. "
+      "The ranking changed between development and the later period. The submission keeps "
+      "the preselected winners so September-October remains a test of the selection rule. "
+      "The development table reports point estimates; the small gaps between candidates "
+      "do not establish that one family will consistently win.")
     pages.append(PageBreak())
     p("VALIDATION   /   DIAGNOSTICS", "tag")
     p("Where the quote breaks", "title")
@@ -117,6 +124,10 @@ def main():
     p(f"With the model family held fixed, including quote_signal {direction} September-October "
       f"MAE by {money(abs(difference))} per load.")
     p("How much do misses vary?", "h")
+    top_count = (len(err) + 99) // 100
+    squared = err.pow(2)
+    p(f"The {top_count} largest misses account for {squared.nlargest(top_count).sum()/squared.sum():.1%} "
+      "of total squared error. This concentration explains why RMSE is much larger than MAE.")
     for month, group in held.groupby(held.date.str[:7]):
         idx = group.index
         p(f"{month}  |  {len(group):,} loads. Model MAE {money(err.loc[idx].abs().mean())}; "

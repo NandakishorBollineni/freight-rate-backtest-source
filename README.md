@@ -41,6 +41,10 @@ python score.py --predictions validation_predictions.csv --december-predictions 
 
 ## Code walkthrough
 
+On 19,367 development loads the best pooled MAEs were $112.46 for Ridge (full), $112.93 for CatBoost (full), $113.45 for histogram boosting (no quote), and $306.20 for the direct quote. The chart-specific development winner was histogram boosting ($153.11).
+
+On the subsequent 9,523 loads, full-feature Ridge achieved $160.82 MAE, $648.64 RMSE and -$125.11 mean signed error. The quote baseline averaged $246.02 absolute error. The chart-specific model achieved $99.41 MAE on this period. The ranking changed across periods, so a single score gives an incomplete view. The predictions retain the choices made before this last backtest. See [benchmark.csv](benchmark.csv) for every comparison.
+
 - `train.py::features` constructs a directed lane, distance transforms and calendar features. The chart path can run using just its six supplied fields.
 - `train.py::model` defines each estimator. Ridge uses one-hot categories. Histogram boosting uses native categorical splits on endpoints and equipment. CatBoost receives categorical strings.
 - `train.py::predict` trains on dollars per mile, using training-fold target caps for unusually large and small values. Multiplication by distance restores dollar units before evaluation.
