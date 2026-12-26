@@ -1,3 +1,8 @@
+# Copyright (c) 2026 Bollineni Nanda Kishor. All rights reserved.
+# No permission is granted to copy, modify, distribute or use this file, in
+# whole or in part, without prior written permission from the copyright holder.
+# Contact: kishorboll2004@gmail.com
+
 """Render the reviewer report from the completed benchmark and scorer output."""
 from pathlib import Path
 from xml.sax.saxutils import escape
